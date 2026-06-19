@@ -1,0 +1,150 @@
+/* ===== DARK THEME ===== */
+* {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+QMainWindow {
+    background: #1e272e;
+}
+
+#sidebar {
+    background: #0f1a24;
+    border-right: 1px solid #2c3e50;
+}
+
+#brandLabel {
+    font-size: 22px;
+    font-weight: bold;
+    color: #ecf0f1;
+    padding: 10px 0;
+}
+
+#navButton {
+    background: transparent;
+    color: #a0b4c0;
+    border: none;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 14px;
+    border-radius: 6px;
+}
+#navButton:hover {
+    background: #1a2a36;
+    color: white;
+}
+#navButton:pressed {
+    background: #0a151e;
+}
+
+#themeButton {
+    background: #2c3e50;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+#themeButton:hover {
+    background: #3d5a73;
+}
+
+#header {
+    background: #1e272e;
+    border-bottom: 1px solid #2c3e50;
+}
+#pageTitle {
+    font-size: 22px;
+    font-weight: 600;
+    color: #ecf0f1;
+}
+#userLabel {
+    font-size: 14px;
+    color: #b0bec5;
+}
+
+#catalogView {
+    background: #1e272e;
+}
+#searchBox {
+    padding: 10px 16px;
+    border: 1px solid #2c3e50;
+    border-radius: 20px;
+    font-size: 14px;
+    background: #2c3e50;
+    color: #ecf0f1;
+}
+#searchBox:focus {
+    border-color: #3498db;
+    outline: none;
+}
+#categoryFilter, #priceSpin {
+    padding: 6px 12px;
+    border: 1px solid #2c3e50;
+    border-radius: 6px;
+    background: #2c3e50;
+    color: #ecf0f1;
+    font-size: 13px;
+}
+
+#productCard {
+    background: #2c3e50;
+    border-radius: 12px;
+    border: 1px solid #3d566e;
+}
+#productName {
+    font-size: 15px;
+    font-weight: 600;
+    color: #ecf0f1;
+}
+#productPrice {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ecf0f1;
+}
+#addToCartBtn {
+    background: #3498db;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+}
+#addToCartBtn:hover {
+    background: #2980b9;
+}
+
+#summaryCard {
+    background: #2c3e50;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid #3d566e;
+}
+#summaryTitle {
+    font-size: 13px;
+    color: #b0bec5;
+    font-weight: 500;
+}
+#summaryValue {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ecf0f1;
+    margin-top: 4px;
+}
+#recentOrders {
+    background: #2c3e50;
+    border-radius: 12px;
+    padding: 15px;
+    border: 1px solid #3d566e;
+}
+#recentTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ecf0f1;
+    margin-bottom: 10px;
+}
+
+#scrollArea {
+    background: transparent;
+    border: none;
+}

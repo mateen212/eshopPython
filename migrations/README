@@ -1,0 +1,2 @@
+This folder contains Alembic migrations.
+Run `alembic init alembic` and then `alembic revision --autogenerate -m "init"` to create initial migration.

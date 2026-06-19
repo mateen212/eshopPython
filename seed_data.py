@@ -26,11 +26,25 @@ for name in ['customer', 'admin']:
 session.commit()
 
 # Create admin user
-try:
-    auth.register_user('admin', 'admin@example.com', 'admin123', 'Admin User')
-    print("Admin user created.")
-except Exception as e:
-    print(f"Admin already exists: {e}")
+admin_role = role_repo.get_by_name('admin')
+if not user_repo.get_by_email('admin@example.com'):
+    admin_user = session.query(__import__('app.models.user', fromlist=['User']).User).filter_by(
+        email='admin@example.com'
+    ).first()
+    if not admin_user:
+        from app.models.user import User
+        admin_user = User(
+            username='admin',
+            email='admin@example.com',
+            password_hash=auth.hash_password('admin123'),
+            full_name='Admin User',
+            role=admin_role
+        )
+        session.add(admin_user)
+        session.commit()
+        print("Admin user created with credentials admin@example.com / admin123")
+else:
+    print("Admin user already exists.")
 
 # Create categories
 categories = ['Electronics', 'Clothing', 'Books', 'Home & Kitchen']

@@ -44,3 +44,11 @@ class ProductService:
         for key, value in data.items():
             setattr(product, key, value)
         return self.product_repo.update(product)
+
+    def delete_product(self, product_id: int) -> None:
+        product = self.product_repo.get(product_id)
+        if not product:
+            raise ValueError("Product not found")
+        # delete associated images via image service or repo
+        # repository will handle cascade deletes if configured
+        self.product_repo.delete(product)

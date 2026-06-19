@@ -1,7 +1,7 @@
 from typing import Optional
 import bcrypt
 from app.repositories import UserRepository, RoleRepository
-from app.models.user import User
+from app.models.user import User, Role
 
 class AuthService:
     def __init__(self, user_repo: UserRepository, role_repo: RoleRepository):
@@ -23,9 +23,13 @@ class AuthService:
             return user
         return None
 
-    def register_user(self, username: str, email: str, password: str, full_name: str = "") -> User:
+    def register_user(self, full_name: str, email: str, password: str, phone: Optional[str] = None) -> User:
+        # Generate a username from email prefix
+        username = email.split("@")[0]
         if self.user_repo.get_by_username(username):
-            raise ValueError("Username already exists")
+            # append a short random suffix to disambiguate
+            import secrets
+            username = f"{username}_{secrets.token_hex(3)}"
         if self.user_repo.get_by_email(email):
             raise ValueError("Email already exists")
         role = self.role_repo.get_by_name("customer") or self.role_repo.add(Role(name="customer"))
@@ -34,6 +38,7 @@ class AuthService:
             email=email,
             password_hash=self.hash_password(password),
             full_name=full_name,
+            phone=phone,
             role=role
         )
         return self.user_repo.add(user)

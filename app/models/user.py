@@ -13,6 +13,8 @@ class User(BaseModel):
     email = Column(String(255), unique=True, index=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(255))
+    phone = Column(String(50), nullable=True)
+    avatar = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
     last_login = Column(DateTime)
     role_id = Column(Integer, ForeignKey("roles.id"))

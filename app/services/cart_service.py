@@ -64,6 +64,7 @@ class CartService:
                 self.cart_item_repo.delete(item)
 
     def get_cart_total(self, user_id: int) -> float:
+        """Get total price for all items in cart."""
         cart = self.cart_repo.get_by_user(user_id)
         if not cart:
             return 0.0
@@ -71,3 +72,29 @@ class CartService:
         for item in cart.items:
             total += item.product.price * item.quantity
         return total
+
+    def get_cart_items(self, user_id: int):
+        """Get all items in user's cart."""
+        cart = self.cart_repo.get_by_user(user_id)
+        if not cart:
+            return []
+        return cart.items
+
+    def calculate_cart_summary(self, user_id: int) -> dict:
+        """Calculate complete cart summary with taxes and totals."""
+        items = self.get_cart_items(user_id)
+        subtotal = sum(item.product.price * item.quantity for item in items)
+        tax_rate = 0.10  # 10% tax
+        tax = subtotal * tax_rate
+        discount = 0.0
+        total = subtotal + tax - discount
+        
+        return {
+            'items': items,
+            'subtotal': subtotal,
+            'tax': tax,
+            'tax_rate': tax_rate,
+            'discount': discount,
+            'total': total,
+            'item_count': len(items)
+        }

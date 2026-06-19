@@ -7,6 +7,7 @@ class Product(BaseModel):
     name = Column(String(255), nullable=False, index=True)
     description = Column(Text)
     price = Column(Float, nullable=False)
+    cost_price = Column(Float, nullable=True, default=0.0)
     category_id = Column(Integer, ForeignKey("categories.id"))
     sku = Column(String(100), unique=True, index=True)
 

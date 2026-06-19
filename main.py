@@ -88,6 +88,12 @@ def main():
     backup_service = BackupService(backup_history_repo, settings_repo)
     notification_service = NotificationService(notification_repo)
 
+    # Wire notification service into inventory service so low-stock alerts are emitted
+    try:
+        inventory_service.set_notification_service(notification_service)
+    except Exception:
+        pass
+
     services = {
         "product": product_service,
         "cart": cart_service,
@@ -101,7 +107,7 @@ def main():
         "inventory": inventory_service,
     }
 
-    session_manager = SessionManager(user_repo)
+    session_manager = SessionManager(auth_service)
 
     # Qt Application
     app = QApplication(sys.argv)

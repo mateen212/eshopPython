@@ -1,150 +1,382 @@
-/* ===== DARK THEME ===== */
+/* eShop Pro - Dark Theme */
+/* Color Palette: Professional & Modern */
+/* Primary: #1976d2, Secondary: #00bcd4, Success: #4caf50, Warning: #ff9800, Danger: #f44336 */
+
+/* ============================================================================ */
+/* GENERAL STYLES */
+/* ============================================================================ */
+
 * {
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #ecf0f1;
+}
+
+QWidget {
+    background-color: #121212;
+    color: #ecf0f1;
 }
 
 QMainWindow {
-    background: #1e272e;
+    background-color: #121212;
 }
 
+/* ============================================================================ */
+/* SIDEBAR & NAVIGATION */
+/* ============================================================================ */
+
 #sidebar {
-    background: #0f1a24;
-    border-right: 1px solid #2c3e50;
+    background-color: #1a1a1a;
+    border-right: 1px solid #2d2d2d;
 }
 
 #brandLabel {
-    font-size: 22px;
-    font-weight: bold;
     color: #ecf0f1;
-    padding: 10px 0;
+    font-size: 16px;
+    font-weight: bold;
+    padding: 16px 0px;
 }
 
 #navButton {
-    background: transparent;
-    color: #a0b4c0;
+    background-color: transparent;
+    color: #b0bec5;
     border: none;
+    border-radius: 4px;
     padding: 12px 16px;
     text-align: left;
-    font-size: 14px;
-    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
 }
+
 #navButton:hover {
-    background: #1a2a36;
-    color: white;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ecf0f1;
 }
+
 #navButton:pressed {
-    background: #0a151e;
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
 #themeButton {
-    background: #2c3e50;
-    color: white;
+    background-color: transparent;
+    color: #b0bec5;
     border: none;
-    padding: 10px;
-    border-radius: 6px;
+    border-radius: 4px;
+    padding: 12px 16px;
     font-size: 13px;
+    margin-top: 12px;
 }
+
 #themeButton:hover {
-    background: #3d5a73;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ecf0f1;
 }
+
+/* ============================================================================ */
+/* HEADER & PAGE TITLE */
+/* ============================================================================ */
 
 #header {
-    background: #1e272e;
-    border-bottom: 1px solid #2c3e50;
+    background-color: #1e1e1e;
+    border-bottom: 1px solid #2d2d2d;
+    padding: 16px 20px;
 }
+
 #pageTitle {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 600;
     color: #ecf0f1;
 }
+
 #userLabel {
-    font-size: 14px;
-    color: #b0bec5;
-}
-
-#catalogView {
-    background: #1e272e;
-}
-#searchBox {
-    padding: 10px 16px;
-    border: 1px solid #2c3e50;
-    border-radius: 20px;
-    font-size: 14px;
-    background: #2c3e50;
-    color: #ecf0f1;
-}
-#searchBox:focus {
-    border-color: #3498db;
-    outline: none;
-}
-#categoryFilter, #priceSpin {
-    padding: 6px 12px;
-    border: 1px solid #2c3e50;
-    border-radius: 6px;
-    background: #2c3e50;
-    color: #ecf0f1;
     font-size: 13px;
+    color: #aaa;
 }
 
-#productCard {
-    background: #2c3e50;
-    border-radius: 12px;
-    border: 1px solid #3d566e;
-}
-#productName {
-    font-size: 15px;
-    font-weight: 600;
-    color: #ecf0f1;
-}
-#productPrice {
-    font-size: 18px;
-    font-weight: bold;
-    color: #ecf0f1;
-}
-#addToCartBtn {
-    background: #3498db;
-    color: white;
+/* ============================================================================ */
+/* BUTTONS */
+/* ============================================================================ */
+
+QPushButton {
+    background-color: #1976d2;
+    color: #ffffff;
     border: none;
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-weight: 600;
+    border-radius: 4px;
+    padding: 10px 16px;
+    min-height: 40px;
     font-size: 13px;
-}
-#addToCartBtn:hover {
-    background: #2980b9;
-}
-
-#summaryCard {
-    background: #2c3e50;
-    border-radius: 12px;
-    padding: 15px;
-    border: 1px solid #3d566e;
-}
-#summaryTitle {
-    font-size: 13px;
-    color: #b0bec5;
     font-weight: 500;
 }
-#summaryValue {
-    font-size: 24px;
-    font-weight: bold;
-    color: #ecf0f1;
-    margin-top: 4px;
-}
-#recentOrders {
-    background: #2c3e50;
-    border-radius: 12px;
-    padding: 15px;
-    border: 1px solid #3d566e;
-}
-#recentTitle {
-    font-size: 16px;
-    font-weight: 600;
-    color: #ecf0f1;
-    margin-bottom: 10px;
+
+QPushButton:hover {
+    background-color: #1e88e5;
 }
 
-#scrollArea {
-    background: transparent;
+QPushButton:pressed {
+    background-color: #1565c0;
+}
+
+QPushButton:disabled {
+    background-color: #424242;
+    color: #666666;
+}
+
+QPushButton#checkoutButton {
+    background-color: #4caf50;
+    min-width: 120px;
+}
+
+QPushButton#checkoutButton:hover {
+    background-color: #66bb6a;
+}
+
+/* ============================================================================ */
+/* INPUT FIELDS & FORMS */
+/* ============================================================================ */
+
+QLineEdit,
+QTextEdit,
+QComboBox {
+    background-color: #2d2d2d;
+    color: #ecf0f1;
+    border: 1px solid #404040;
+    border-radius: 4px;
+    padding: 10px 12px;
+    min-height: 40px;
+    font-size: 13px;
+    selection-background-color: #1976d2;
+}
+
+QLineEdit:focus,
+QTextEdit:focus,
+QComboBox:focus {
+    border: 2px solid #1976d2;
+}
+
+QLineEdit::placeholder {
+    color: #666666;
+}
+
+/* ============================================================================ */
+/* TABLES */
+/* ============================================================================ */
+
+QTableWidget,
+QTableView {
+    background-color: #1e1e1e;
+    gridline-color: #2d2d2d;
+    border: 1px solid #2d2d2d;
+    border-radius: 4px;
+}
+
+QTableWidget::item,
+QTableView::item {
+    padding: 8px;
+    height: 44px;
+    border-bottom: 1px solid #2d2d2d;
+    color: #ecf0f1;
+}
+
+QHeaderView::section {
+    background-color: #252525;
+    color: #ecf0f1;
+    padding: 12px 8px;
     border: none;
+    border-bottom: 2px solid #404040;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+QTableWidget::item:selected,
+QTableView::item:selected {
+    background-color: #1a3a5d;
+    color: #ecf0f1;
+}
+
+/* ============================================================================ */
+/* LABELS & TEXT */
+/* ============================================================================ */
+
+QLabel {
+    color: #ecf0f1;
+    font-size: 13px;
+}
+
+QLabel#loginTitle {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1e88e5;
+}
+
+QLabel#pageTitle {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ecf0f1;
+}
+
+/* ============================================================================ */
+/* DIALOGS & FRAMES */
+/* ============================================================================ */
+
+QDialog {
+    background-color: #1e1e1e;
+    border-radius: 8px;
+}
+
+#summaryFrame {
+    background-color: #252525;
+    border-radius: 4px;
+    padding: 16px;
+    border: 1px solid #2d2d2d;
+}
+
+QFrame {
+    background-color: #1e1e1e;
+    border: none;
+}
+
+/* ============================================================================ */
+/* SPINBOX & COMBOBOX */
+/* ============================================================================ */
+
+QSpinBox,
+QDoubleSpinBox {
+    min-height: 40px;
+    border: 1px solid #404040;
+    border-radius: 4px;
+    padding: 8px;
+    background-color: #2d2d2d;
+    color: #ecf0f1;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button,
+QDoubleSpinBox::up-button,
+QDoubleSpinBox::down-button {
+    width: 32px;
+    background-color: #252525;
+}
+
+QSpinBox::up-button:hover,
+QSpinBox::down-button:hover {
+    background-color: #2d2d2d;
+}
+
+/* ============================================================================ */
+/* SCROLLBAR */
+/* ============================================================================ */
+
+QScrollBar:vertical {
+    width: 8px;
+    background-color: #1a1a1a;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #404040;
+    border-radius: 4px;
+    min-height: 20px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #555555;
+}
+
+QScrollBar:horizontal {
+    height: 8px;
+    background-color: #1a1a1a;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #404040;
+    border-radius: 4px;
+    min-width: 20px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #555555;
+}
+
+/* ============================================================================ */
+/* STATUS & MESSAGES */
+/* ============================================================================ */
+
+#loginError {
+    color: #ef5350;
+    font-size: 12px;
+}
+
+QMessageBox QLabel {
+    color: #ecf0f1;
+}
+
+/* ============================================================================ */
+/* PROGRESS BAR */
+/* ============================================================================ */
+
+QProgressBar {
+    background-color: #2d2d2d;
+    border: none;
+    border-radius: 4px;
+    height: 6px;
+}
+
+QProgressBar::chunk {
+    background-color: #1976d2;
+    border-radius: 4px;
+}
+
+/* ============================================================================ */
+/* MENU & CONTEXT MENU */
+/* ============================================================================ */
+
+QMenu {
+    background-color: #1e1e1e;
+    border: 1px solid #2d2d2d;
+    border-radius: 4px;
+    color: #ecf0f1;
+}
+
+QMenu::item:selected {
+    background-color: #1a3a5d;
+    color: #ecf0f1;
+}
+
+/* ============================================================================ */
+/* TITLE BAR BUTTONS */
+/* ============================================================================ */
+
+QPushButton#titleMinBtn,
+QPushButton#titleMaxBtn,
+QPushButton#titleCloseBtn {
+    background-color: transparent;
+    color: #ecf0f1;
+    border: none;
+    padding: 4px;
+    min-width: 32px;
+    min-height: 28px;
+    font-size: 14px;
+}
+
+QPushButton#titleMinBtn:hover,
+QPushButton#titleMaxBtn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+QPushButton#titleCloseBtn:hover {
+    background-color: #f44336;
+    color: #ffffff;
+}
+
+QPushButton#titleNotifBtn,
+QPushButton#titleThemeBtn {
+    background-color: transparent;
+    color: #ecf0f1;
+    border: none;
+    padding: 4px;
+    min-width: 32px;
+    min-height: 28px;
+    font-size: 14px;
+}
+
+QPushButton#titleNotifBtn:hover,
+QPushButton#titleThemeBtn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
 }

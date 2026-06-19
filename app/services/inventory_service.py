@@ -1,6 +1,8 @@
 from typing import Optional, List
 from app.repositories import InventoryRepository, InventoryHistoryRepository, ProductRepository
 from app.models import Inventory, InventoryHistory
+from typing import Callable
+from app.notifications.desktop_notifier import send_desktop_notification
 
 class InventoryService:
     def __init__(self, inventory_repo: InventoryRepository,
@@ -9,6 +11,7 @@ class InventoryService:
         self.inventory_repo = inventory_repo
         self.history_repo = history_repo
         self.product_repo = product_repo
+        self.notification_service = None
 
     def get_inventory(self, product_id: int) -> Inventory:
         inv = self.inventory_repo.get_by_product(product_id)
@@ -35,9 +38,19 @@ class InventoryService:
             changed_by_user_id=user_id
         )
         self.history_repo.add(history)
-        if new_quantity <= inv.low_stock_threshold:
-            # notification logic would be called here
-            pass
+        # If hitting low stock threshold, create notification and desktop alert
+        if new_quantity <= inv.low_stock_threshold and old_qty > inv.low_stock_threshold:
+            title = f"Low stock: {inv.product.name if inv.product else product_id}"
+            message = f"Product {inv.product.name if inv.product else product_id} is low on stock ({new_quantity})"
+            try:
+                # send DB notification to admin/system user (user_id=1) if available
+                if self.notification_service:
+                    # send to system user id 1 by default
+                    self.notification_service.send(1, title, message)
+                # send desktop notification
+                send_desktop_notification(title, message)
+            except Exception:
+                pass
         return inv
 
     def deduct_stock(self, product_id: int, quantity: int, reason: str = "sale", user_id: Optional[int] = None) -> Inventory:
@@ -49,6 +62,9 @@ class InventoryService:
     def add_stock(self, product_id: int, quantity: int, reason: str = "restock", user_id: Optional[int] = None) -> Inventory:
         inv = self.get_inventory(product_id)
         return self.update_quantity(product_id, inv.quantity + quantity, reason, user_id)
+
+    def set_notification_service(self, notification_service) -> None:
+        self.notification_service = notification_service
 
     def get_low_stock_products(self) -> List[Inventory]:
         all_inv = self.inventory_repo.list()

@@ -1,9 +1,9 @@
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QStackedWidget, QPushButton, QLabel, QFrame
+    QStackedWidget, QPushButton, QLabel, QFrame, QApplication
 )
 from PySide6.QtGui import QFont
-from PySide6.QtCore import Qt, QSettings
+from PySide6.QtCore import Qt, QSettings, QRect
 from app.ui.views import (
     CatalogView, CartView, OrdersView, DashboardView,
     SettingsView, LoginView
@@ -18,18 +18,31 @@ class MainWindow(QMainWindow):
         self.services = services
         self.session_manager = session_manager
         self.setWindowTitle("eShop Pro")
-        self.resize(1400, 900)
+        self.resize(1200, 700)
         self.setMinimumSize(1024, 700)
+        self.setMaximumSize(1600, 1000)
         self.setWindowFlags(Qt.Window | Qt.WindowMaximizeButtonHint | Qt.WindowCloseButtonHint)
+        
+        # Center window on screen
+        self._center_on_screen()
 
         self.current_user = None
         self._setup_ui()
         self._apply_theme()
 
+    def _center_on_screen(self):
+        """Center window on screen."""
+        screen_geometry = QApplication.primaryScreen().geometry()
+        window_geometry = self.frameGeometry()
+        center_x = (screen_geometry.width() - window_geometry.width()) // 2
+        center_y = (screen_geometry.height() - window_geometry.height()) // 2
+        self.move(max(0, center_x), max(0, center_y))
+
     def _setup_ui(self):
         """Setup main UI with role-based navigation."""
         central = QWidget()
         central.setObjectName("centralWidget")
+        
         main_layout = QHBoxLayout(central)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
@@ -54,6 +67,7 @@ class MainWindow(QMainWindow):
         # Page header
         self.header = QWidget()
         self.header.setObjectName("header")
+        self.header.setMaximumHeight(60)
         header_layout = QHBoxLayout(self.header)
         header_layout.setContentsMargins(20, 10, 20, 10)
         header_layout.setSpacing(0)
@@ -72,6 +86,7 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.setObjectName("stackedPages")
         self.stack.setContentsMargins(0, 0, 0, 0)
+        self.stack.setMinimumHeight(400)  # Ensure minimum height
 
         # Initialize all views
         self.login_view = LoginView(self.services['auth'], self.session_manager, self)
@@ -108,7 +123,7 @@ class MainWindow(QMainWindow):
         self.admin_settings_view = SettingsView()
 
         # Customer views
-        self.catalog_view = CatalogView(self.services['product'], self.services['cart'])
+        self.catalog_view = CatalogView(self.services['product'], self.services['cart'], self.session_manager)
         from app.ui.views.cart_view import CartView
         self.customer_cart_view = CartView(
             self.services['cart'], 

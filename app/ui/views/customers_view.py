@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from app.ui.utils.table_utils import setup_table_header, create_action_widget
 
 
 class CustomersView(QWidget):
@@ -12,6 +13,7 @@ class CustomersView(QWidget):
         self.user_repo = user_repo
         self.setObjectName("customersView")
         self._setup_ui()
+        self.load_customers()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
@@ -35,40 +37,45 @@ class CustomersView(QWidget):
 
         self.search_edit = QLineEdit()
         self.search_edit.setPlaceholderText("Name, email, phone...")
+        self.search_edit.setMaximumWidth(300)
         self.search_edit.textChanged.connect(self.load_customers)
         search_layout.addWidget(self.search_edit)
 
         search_layout.addStretch()
 
         refresh_btn = QPushButton("🔄 Refresh")
+        refresh_btn.setObjectName("secondaryButton")
+        refresh_btn.setMinimumHeight(40)
         refresh_btn.clicked.connect(self.load_customers)
         search_layout.addWidget(refresh_btn)
 
         layout.addLayout(search_layout)
 
         # Customers table
-        self.customers_table = QTableWidget()
-        self.customers_table.setColumnCount(7)
-        self.customers_table.setHorizontalHeaderLabels([
-            "ID", "Name", "Email", "Phone", "Registration Date", "Orders", "Details"
-        ])
-        self.customers_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.customers_table = QTableWidget(0, 6)
+        self.customers_table.setObjectName("dataTable")
+        setup_table_header(
+            self.customers_table,
+            ["ID", "Name", "Email", "Phone", "Registered", "Actions"],
+            action_col_index=5
+        )
         layout.addWidget(self.customers_table)
 
         # Empty state
-        self.empty_label = QLabel("👥 No customers yet")
+        self.empty_label = QLabel("👥 No customers found")
         self.empty_label.setAlignment(Qt.AlignCenter)
-        self.empty_label.setStyleSheet("font-size: 14px; color: #666;")
+        self.empty_label.setStyleSheet("font-size: 14px; color: #999;")
         self.empty_label.setVisible(False)
         layout.addWidget(self.empty_label)
 
     def load_customers(self):
-        """Load all customers."""
+        """Load all customers with search filtering."""
         try:
+            users = []
             if hasattr(self.user_repo, 'get_all'):
                 users = self.user_repo.get_all()
-            else:
-                users = []
+            elif hasattr(self.user_repo, 'list'):
+                users = self.user_repo.list()
 
             # Filter to customers only (not admins)
             customers = [u for u in users if hasattr(u, 'role') and u.role and u.role.name == 'customer']
@@ -95,27 +102,32 @@ class CustomersView(QWidget):
             for idx, customer in enumerate(filtered):
                 self.customers_table.insertRow(idx)
 
+                # ID
                 customer_id = getattr(customer, 'id', '')
                 self.customers_table.setItem(idx, 0, QTableWidgetItem(str(customer_id)))
 
+                # Name
                 name = getattr(customer, 'full_name', '') or getattr(customer, 'username', '')
                 self.customers_table.setItem(idx, 1, QTableWidgetItem(str(name)))
 
+                # Email
                 email = getattr(customer, 'email', '')
                 self.customers_table.setItem(idx, 2, QTableWidgetItem(str(email)))
 
+                # Phone
                 phone = getattr(customer, 'phone', '') or 'N/A'
                 self.customers_table.setItem(idx, 3, QTableWidgetItem(str(phone)))
 
+                # Registration date
                 reg_date = getattr(customer, 'created_at', '')
                 self.customers_table.setItem(idx, 4, QTableWidgetItem(str(reg_date)))
 
+                # Actions
                 order_count = len(getattr(customer, 'orders', []))
-                self.customers_table.setItem(idx, 5, QTableWidgetItem(str(order_count)))
-
-                details_btn = QPushButton("View")
-                details_btn.clicked.connect(lambda checked, c=customer: self.view_customer_details(c))
-                self.customers_table.setCellWidget(idx, 6, details_btn)
+                action_widget, buttons = create_action_widget([
+                    ("View", lambda checked=False, c=customer: self.view_customer_details(c))
+                ])
+                self.customers_table.setCellWidget(idx, 5, action_widget)
 
         except Exception as e:
             QMessageBox.warning(self, "Error", f"Failed to load customers: {str(e)}")

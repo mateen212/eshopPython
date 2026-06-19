@@ -8,10 +8,11 @@ from PySide6.QtGui import QPixmap, QFont
 from app.ui.widgets.product_card import ProductCard
 
 class CatalogView(QWidget):
-    def __init__(self, product_service, cart_service):
+    def __init__(self, product_service, cart_service, session_manager=None):
         super().__init__()
         self.product_service = product_service
         self.cart_service = cart_service
+        self.session_manager = session_manager
         self.setObjectName("catalogView")
         self._setup_ui()
         self.load_products()
@@ -87,11 +88,18 @@ class CatalogView(QWidget):
 
         products = self.product_service.search(query, cat_id, min_p, max_p)
 
+        # Get current user_id from session
+        user_id = 1
+        if self.session_manager and hasattr(self.session_manager, 'get_current_user'):
+            current_user = self.session_manager.get_current_user()
+            if current_user:
+                user_id = current_user.id
+
         # Populate grid (4 columns)
         col = 0
         row = 0
         for product in products:
-            card = ProductCard(product, self.cart_service)
+            card = ProductCard(product, self.cart_service, user_id)
             self.grid_layout.addWidget(card, row, col)
             col += 1
             if col >= 4:

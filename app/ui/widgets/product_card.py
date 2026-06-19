@@ -4,10 +4,11 @@ from PySide6.QtGui import QPixmap, QFont
 import os
 
 class ProductCard(QWidget):
-    def __init__(self, product, cart_service, parent=None):
+    def __init__(self, product, cart_service, user_id=None, parent=None):
         super().__init__(parent)
         self.product = product
         self.cart_service = cart_service
+        self.user_id = user_id or 1  # Default to user 1 if not provided
         self.setObjectName("productCard")
         self.setFixedSize(280, 320)
 
@@ -48,13 +49,8 @@ class ProductCard(QWidget):
         layout.addWidget(add_btn)
 
     def add_to_cart(self):
-        # In a real app, we'd need the current user id – we'll pass 1 for demo
-        # For now, we'll just add with quantity 1
-        from app.models import CartItem
+        """Add product to cart with current user_id."""
         try:
-            self.cart_service.add_item(1, self.product.id, 1)
-            # Show feedback
-            self.parent().parent().parent().parent().statusBar().showMessage(f"Added {self.product.name} to cart", 3000)
+            self.cart_service.add_item(self.user_id, self.product.id, 1)
         except Exception as e:
-            # Show error
-            pass
+            print(f"Error adding to cart: {e}")

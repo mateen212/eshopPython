@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from app.ui.utils.table_utils import setup_table_header, create_action_widget
 
 
 class CategoriesView(QWidget):
@@ -12,6 +13,7 @@ class CategoriesView(QWidget):
         self.product_service = product_service
         self.setObjectName("categoriesView")
         self._setup_ui()
+        self.load_categories()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
@@ -35,47 +37,52 @@ class CategoriesView(QWidget):
 
         self.search_edit = QLineEdit()
         self.search_edit.setPlaceholderText("Category name...")
+        self.search_edit.setMaximumWidth(300)
         self.search_edit.textChanged.connect(self.load_categories)
         toolbar.addWidget(self.search_edit)
 
         toolbar.addStretch()
 
-        add_btn = QPushButton("➕ Add Category")
+        add_btn = QPushButton("+ Add Category")
+        add_btn.setObjectName("primaryButton")
+        add_btn.setMinimumHeight(40)
         add_btn.clicked.connect(self.add_category)
         toolbar.addWidget(add_btn)
 
         refresh_btn = QPushButton("🔄 Refresh")
+        refresh_btn.setObjectName("secondaryButton")
+        refresh_btn.setMinimumHeight(40)
         refresh_btn.clicked.connect(self.load_categories)
         toolbar.addWidget(refresh_btn)
 
         layout.addLayout(toolbar)
 
         # Categories table
-        self.categories_table = QTableWidget()
-        self.categories_table.setColumnCount(5)
-        self.categories_table.setHorizontalHeaderLabels([
-            "ID", "Category Name", "Product Count", "Edit", "Delete"
-        ])
-        self.categories_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.categories_table = QTableWidget(0, 5)
+        self.categories_table.setObjectName("dataTable")
+        setup_table_header(
+            self.categories_table,
+            ["ID", "Category Name", "Product Count", "Edit", "Delete"],
+            action_col_index=3
+        )
         layout.addWidget(self.categories_table)
 
         # Empty state
-        self.empty_label = QLabel("📁 No categories yet")
+        self.empty_label = QLabel("📁 No categories found")
         self.empty_label.setAlignment(Qt.AlignCenter)
-        self.empty_label.setStyleSheet("font-size: 14px; color: #666;")
+        self.empty_label.setStyleSheet("font-size: 14px; color: #999;")
         self.empty_label.setVisible(False)
         layout.addWidget(self.empty_label)
 
     def load_categories(self):
-        """Load all categories."""
+        """Load all categories with proper filtering."""
         try:
+            categories = []
             if hasattr(self.product_service, 'category_repo'):
                 if hasattr(self.product_service.category_repo, 'get_all'):
                     categories = self.product_service.category_repo.get_all()
-                else:
-                    categories = []
-            else:
-                categories = []
+                elif hasattr(self.product_service.category_repo, 'list'):
+                    categories = self.product_service.category_repo.list()
 
             search_term = self.search_edit.text().lower()
             filtered = [c for c in categories if search_term in getattr(c, 'name', '').lower()]
@@ -93,23 +100,27 @@ class CategoriesView(QWidget):
             for idx, category in enumerate(filtered):
                 self.categories_table.insertRow(idx)
 
+                # ID
                 cat_id = getattr(category, 'id', '')
                 self.categories_table.setItem(idx, 0, QTableWidgetItem(str(cat_id)))
 
+                # Category name
                 cat_name = getattr(category, 'name', '')
                 self.categories_table.setItem(idx, 1, QTableWidgetItem(str(cat_name)))
 
-                product_count = len(getattr(category, 'products', [])) if hasattr(category, 'products') else 0
+                # Product count
+                product_count = len(getattr(category, 'products', []))
                 self.categories_table.setItem(idx, 2, QTableWidgetItem(str(product_count)))
 
-                edit_btn = QPushButton("Edit")
-                edit_btn.clicked.connect(lambda checked, c=category: self.edit_category(c))
-                self.categories_table.setCellWidget(idx, 3, edit_btn)
-
-                delete_btn = QPushButton("Delete")
-                delete_btn.setStyleSheet("background-color: #e74c3c; color: white;")
-                delete_btn.clicked.connect(lambda checked, c=category: self.delete_category(c))
-                self.categories_table.setCellWidget(idx, 4, delete_btn)
+                # Actions (Edit and Delete)
+                action_widget, buttons = create_action_widget([
+                    ("Edit", lambda checked=False, c=category: self.edit_category(c)),
+                    ("Delete", lambda checked=False, c=category: self.delete_category(c))
+                ])
+                
+                # Style delete button
+                buttons["Delete"].setStyleSheet("background-color: #f44336; color: white;")
+                self.categories_table.setCellWidget(idx, 3, action_widget)
 
         except Exception as e:
             QMessageBox.warning(self, "Error", f"Failed to load categories: {str(e)}")
@@ -145,17 +156,20 @@ class CategoriesView(QWidget):
                 QMessageBox.warning(self, "Error", f"Failed to update category: {str(e)}")
 
     def delete_category(self, category):
-        """Delete category."""
+        """Delete category with confirmation."""
+        cat_name = getattr(category, 'name', 'Unknown')
         reply = QMessageBox.question(
-            self, "Delete Category",
-            f"Are you sure you want to delete this category?",
+            self,
+            "Confirm Delete",
+            f"Are you sure you want to delete '{cat_name}'?\nThis action cannot be undone.",
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:
             try:
                 if hasattr(self.product_service, 'category_repo'):
                     if hasattr(self.product_service.category_repo, 'delete'):
-                        self.product_service.category_repo.delete(getattr(category, 'id', None))
+                        cat_id = getattr(category, 'id', None)
+                        self.product_service.category_repo.delete(category)
                         QMessageBox.information(self, "Success", "Category deleted successfully!")
                         self.load_categories()
             except Exception as e:

@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
+from app.ui.utils.table_utils import setup_table_header, create_action_widget
 
 
 class OrdersAdminView(QWidget):
@@ -12,6 +13,7 @@ class OrdersAdminView(QWidget):
         self.order_service = order_service
         self.setObjectName("ordersAdminView")
         self._setup_ui()
+        self.load_orders()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
@@ -30,9 +32,10 @@ class OrdersAdminView(QWidget):
         filter_layout = QHBoxLayout()
         filter_layout.setSpacing(10)
 
-        filter_layout.addWidget(QLabel("Filter by:"))
+        filter_layout.addWidget(QLabel("Status:"))
 
         self.status_filter = QComboBox()
+        self.status_filter.setMaximumWidth(150)
         self.status_filter.addItems(["All", "Pending", "Paid", "Completed", "Cancelled"])
         self.status_filter.currentTextChanged.connect(self.load_orders)
         filter_layout.addWidget(self.status_filter)
@@ -42,33 +45,36 @@ class OrdersAdminView(QWidget):
 
         self.search_edit = QLineEdit()
         self.search_edit.setPlaceholderText("Order ID or customer...")
+        self.search_edit.setMaximumWidth(300)
         self.search_edit.textChanged.connect(self.load_orders)
         filter_layout.addWidget(self.search_edit)
 
         filter_layout.addStretch()
 
         refresh_btn = QPushButton("🔄 Refresh")
+        refresh_btn.setObjectName("secondaryButton")
+        refresh_btn.setMinimumHeight(40)
         refresh_btn.clicked.connect(self.load_orders)
         filter_layout.addWidget(refresh_btn)
 
         layout.addLayout(filter_layout)
 
         # Orders table
-        self.orders_table = QTableWidget()
-        self.orders_table.setColumnCount(7)
-        self.orders_table.setHorizontalHeaderLabels([
-            "Order ID", "Customer", "Date", "Status", "Total Amount", "Actions", "Print"
-        ])
-        self.orders_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.orders_table = QTableWidget(0, 6)
+        self.orders_table.setObjectName("dataTable")
+        setup_table_header(
+            self.orders_table,
+            ["Order ID", "Customer", "Date", "Status", "Total", "Actions"],
+            action_col_index=5
+        )
         layout.addWidget(self.orders_table)
 
     def load_orders(self):
         """Load all orders with filters."""
         try:
+            orders = []
             if hasattr(self.order_service, 'get_all_orders'):
                 orders = self.order_service.get_all_orders()
-            else:
-                orders = []
 
             # Apply filters
             status_filter = self.status_filter.currentText()
@@ -92,29 +98,33 @@ class OrdersAdminView(QWidget):
             for idx, order in enumerate(filtered_orders):
                 self.orders_table.insertRow(idx)
 
+                # Order ID
                 order_id = getattr(order, 'id', '')
                 self.orders_table.setItem(idx, 0, QTableWidgetItem(str(order_id)))
 
+                # Customer name
                 customer_name = getattr(getattr(order, 'user', None), 'full_name', 'Unknown')
                 self.orders_table.setItem(idx, 1, QTableWidgetItem(str(customer_name)))
 
+                # Date
                 date = getattr(order, 'created_at', '')
                 self.orders_table.setItem(idx, 2, QTableWidgetItem(str(date)))
 
+                # Status
                 status = getattr(order, 'status', 'Unknown')
-                self.orders_table.setItem(idx, 3, QTableWidgetItem(status))
+                status_item = QTableWidgetItem(status)
+                self.orders_table.setItem(idx, 3, status_item)
 
+                # Total amount
                 total = getattr(order, 'total_amount', 0)
                 self.orders_table.setItem(idx, 4, QTableWidgetItem(f"${float(total):.2f}"))
 
-                # Action buttons
-                action_btn = QPushButton("View/Edit")
-                action_btn.clicked.connect(lambda checked, o=order: self.view_order(o))
-                self.orders_table.setCellWidget(idx, 5, action_btn)
-
-                print_btn = QPushButton("📄 Print")
-                print_btn.clicked.connect(lambda checked, o=order: self.print_invoice(o))
-                self.orders_table.setCellWidget(idx, 6, print_btn)
+                # Actions
+                action_widget, buttons = create_action_widget([
+                    ("View", lambda checked=False, o=order: self.view_order(o)),
+                    ("Print", lambda checked=False, o=order: self.print_invoice(o))
+                ])
+                self.orders_table.setCellWidget(idx, 5, action_widget)
 
         except Exception as e:
             QMessageBox.warning(self, "Error", f"Failed to load orders: {str(e)}")

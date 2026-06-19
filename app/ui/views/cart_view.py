@@ -144,7 +144,7 @@ class CartView(QWidget):
                 qty_spinbox = QSpinBox()
                 qty_spinbox.setValue(getattr(item, 'quantity', 1))
                 qty_spinbox.setMinimum(1)
-                qty_spinbox.valueChanged.connect(lambda val, i=idx: self.on_quantity_changed(i, val))
+                qty_spinbox.valueChanged.connect(lambda val, i=idx, item=item: self.on_quantity_changed(i, val, item))
                 self.cart_table.setCellWidget(idx, 2, qty_spinbox)
 
                 # Subtotal
@@ -153,7 +153,7 @@ class CartView(QWidget):
 
                 # Remove button
                 remove_btn = QPushButton("Remove")
-                remove_btn.clicked.connect(lambda checked, i=idx: self.remove_item(i))
+                remove_btn.clicked.connect(lambda checked=False, i=idx, item=item: self.remove_item(i, item))
                 self.cart_table.setCellWidget(idx, 4, remove_btn)
 
                 subtotal += item_subtotal
@@ -163,13 +163,19 @@ class CartView(QWidget):
         except Exception as e:
             QMessageBox.warning(self, "Error", f"Failed to load cart: {str(e)}")
 
-    def on_quantity_changed(self, row, value):
+    def on_quantity_changed(self, row, value, item=None):
         """Update item subtotal when quantity changes."""
         price_item = self.cart_table.item(row, 1)
         if price_item:
             price = float(price_item.text().replace('$', ''))
             new_subtotal = price * value
             self.cart_table.setItem(row, 3, QTableWidgetItem(f"${new_subtotal:.2f}"))
+            # Update in database
+            if item and hasattr(self.cart_service, 'update_item'):
+                try:
+                    self.cart_service.update_item(item.id, value)
+                except Exception:
+                    pass
             self.recalculate_summary()
 
     def recalculate_summary(self):
@@ -191,8 +197,14 @@ class CartView(QWidget):
         self.discount_label.setText(f"Discount: ${discount:.2f}")
         self.total_label.setText(f"Grand Total: ${total:.2f}")
 
-    def remove_item(self, row):
+    def remove_item(self, row, item=None):
         """Remove item from cart."""
+        # Remove from database
+        if item and hasattr(self.cart_service, 'remove_item'):
+            try:
+                self.cart_service.remove_item(item.id)
+            except Exception:
+                pass
         self.cart_table.removeRow(row)
         if self.cart_table.rowCount() == 0:
             self.empty_label.setVisible(True)
